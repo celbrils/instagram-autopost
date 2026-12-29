@@ -225,8 +225,20 @@ def check_limit():
 
 # ---------- Hauptprogramm ----------
 
+def check_connection():
+    """Prüft im Testlauf, ob Token und Konto-ID funktionieren, ohne etwas zu posten."""
+    if not (os.environ.get("IG_USER_ID") and os.environ.get("IG_ACCESS_TOKEN")):
+        log("Hinweis: Secrets IG_USER_ID / IG_ACCESS_TOKEN fehlen, Verbindung wird nicht geprüft.")
+        return
+    info = api("GET", os.environ["IG_USER_ID"], fields="username")
+    log(f"Verbindung OK: angemeldet als @{info.get('username', '?')} (Login: {LOGIN}).")
+    check_limit()
+
+
 def main():
     now = datetime.now(timezone.utc)
+    if DRY_RUN:
+        check_connection()
     due = [(f, m) for f, m in load_posts() if is_due(m, now)]
     if not due:
         log("Keine fälligen Posts.")
