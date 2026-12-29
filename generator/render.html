@@ -1,0 +1,85 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Bagel;src:url(assets/fonts/Bagel.ttf)}
+@font-face{font-family:Gochi;src:url(assets/fonts/Gochi.ttf)}
+@font-face{font-family:S;src:url(assets/fonts/InstrumentSans.ttf);font-weight:400 700}
+:root{--b:#3A261D}
+*{box-sizing:border-box;margin:0;padding:0}
+.s{width:1080px;height:1350px;position:relative;overflow:hidden;background:url(assets/bg.png);color:var(--b);font-family:S}
+.abs{position:absolute}
+.ic{color:var(--b)} .ic .F{fill:currentColor} .ic .T{fill:currentColor}
+.chunk{font-family:Bagel;line-height:.92;letter-spacing:1px;white-space:pre-line}
+.hand{font-family:Gochi;white-space:pre-line}
+.caps{font-size:22px;letter-spacing:5px;font-weight:600;text-transform:uppercase}
+.ph{position:absolute}
+.ph img{position:absolute;left:14px;top:14px;width:calc(100% - 28px);height:calc(100% - 28px);object-fit:cover;object-position:top;border-radius:44px;filter:url(#duo)}
+.ph svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pill{display:inline-block;border:3px solid var(--b);border-radius:999px;padding:16px 34px;font-size:24px;letter-spacing:3px;font-weight:600;text-transform:uppercase}
+.row{display:flex;align-items:center;gap:30px;padding:22px 0;border-bottom:3px dashed rgba(58,38,29,.25)}
+.row:last-child{border-bottom:0}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<filter id="wob"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+<filter id="wob2"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+<filter id="duo"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.227 0.976"/><feFuncG type="table" tableValues="0.149 0.965"/><feFuncB type="table" tableValues="0.114 0.945"/></feComponentTransfer></filter>
+</defs></svg>
+<div id="root"></div>
+<script src="assets/icons.js"></script>
+<script>
+const B='#3A261D';
+const ic=(k,s,x,y,r=0)=>I[k]?icon(k,s,B,x,y,r):'';
+const phone=(src,x,y,w,r=0)=>{const h=w*2.05;return `<div class="ph" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${r}deg)"><img src="assets/scr_${src}.png"><svg viewBox="0 0 ${w} ${h}"><g filter="url(#wob2)" fill="none" stroke="${B}" stroke-width="5"><rect x="3" y="3" width="${w-6}" height="${h-6}" rx="56"/><rect x="${w/2-50}" y="28" width="100" height="26" rx="13" fill="${B}"/></g></svg></div>`};
+const box=(x,y,w,h)=>`<svg class="abs" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;overflow:visible" viewBox="0 0 ${w} ${h}"><g filter="url(#wob2)" fill="none" stroke="${B}" stroke-width="4"><rect x="2" y="2" width="${w-4}" height="${h-4}"/></g></svg>`;
+const esc=t=>String(t??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let HANDLE='@yearlyedit.app';
+const handle=()=>`<div class="abs hand" style="right:80px;bottom:50px;font-size:30px">${esc(HANDLE)}</div>`;
+const S=(i,h)=>`<section class="s" id="s${i}">${h}</section>`;
+// deco icon sets placed around edges
+const POS=[[110,980,140,-4],[330,1020,120,6],[560,990,130,-6],[790,1000,140,4],[860,180,80,0]];
+const deco=(keys,pos=POS)=>keys.map((k,i)=>pos[i]?ic(k,pos[i][2],pos[i][0],pos[i][1],pos[i][3]):'').join('');
+const cta=(y)=>`<div class="abs" style="left:100px;top:${y}px"><div class="pill">free on the app store</div><div class="hand" style="font-size:36px;margin-top:20px">link in bio ↑ ${esc(HANDLE)}</div></div>`;
+const fit=(t,max,min,len)=>{const n=Math.max(...String(t).split('\n').map(l=>l.length));return Math.max(min,Math.min(max,Math.floor(len/Math.max(n,1))))};
+
+const T={
+ tip:p=>[S(1,`${box(60,60,960,1230)}<div class="caps abs" style="left:100px;top:110px">${esc(p.kicker||'tiny step')}</div>
+   <div class="chunk abs" style="left:96px;top:170px;font-size:${fit(p.title,150,90,1150)}px">${esc(p.title)}</div>
+   <div class="hand abs" style="left:100px;top:${p.titleLines>2?640:520}px;font-size:64px;width:860px;line-height:1.08;transform:rotate(-1.5deg)">${esc(p.hand)}</div>
+   ${ic((p.icons||['cup'])[0],300,600,p.titleLines>2?820:740,6)}
+   ${deco((p.icons||['cup','sun','plant','heart','spark']).slice(1),[[110,1060,120,-4],[300,1090,90,6],[470,1070,100,-6],[860,170,80,0]])}`)],
+ quote:p=>[S(1,`${ic((p.icons||['candle'])[0],110,485,250,0)}
+   <div class="abs" style="left:0;right:0;top:470px;text-align:center"><div class="hand" style="font-size:48px">${esc(p.pre||'note to self:')}</div>
+   <div class="chunk" style="font-size:${fit(p.text,120,76,1000)}px;margin-top:20px">${esc(p.text)}</div></div>
+   ${ic((p.icons||[])[1]||'spark',60,190,1040,0)}${ic((p.icons||[])[2]||'heart',60,830,1060,-8)}${handle()}`)],
+ bingo:p=>[S(1,`${box(60,60,960,1230)}<div class="caps abs" style="left:100px;top:110px">add to your 2027 bingo</div>
+   <div class="abs" style="left:0;right:0;top:250px;display:flex;justify-content:center">${icon(p.icon,420,B,0,0,0,true,'position:static')}</div>
+   <div class="abs" style="left:0;right:0;top:760px;text-align:center"><div class="chunk" style="font-size:${fit(p.item,120,70,1050)}px">${esc(p.item.toUpperCase())}</div>
+   <div class="hand" style="font-size:44px;margin-top:30px">${esc(p.hand||'which square is next on yours?')}</div></div>${ic('spark',70,860,160)}${handle()}`)],
+ thisorthat:p=>[S(1,`<div class="caps abs" style="left:0;right:0;top:110px;text-align:center">this or that?</div>
+   <div class="chunk abs" style="left:0;right:0;top:170px;text-align:center;font-size:96px">${esc(p.title||'YOUR 2027')}</div>
+   ${box(90,420,420,600)}${box(570,420,420,600)}
+   <div class="abs" style="left:90px;top:470px;width:420px;display:flex;justify-content:center">${icon(p.a[0],260,B,0,0,-4,true,'position:static')}</div>
+   <div class="abs" style="left:570px;top:470px;width:420px;display:flex;justify-content:center">${icon(p.b[0],260,B,0,0,4,true,'position:static')}</div>
+   <div class="hand abs" style="left:90px;top:780px;width:420px;text-align:center;font-size:50px;line-height:1.05">${esc(p.a[1])}</div>
+   <div class="hand abs" style="left:570px;top:780px;width:420px;text-align:center;font-size:50px;line-height:1.05">${esc(p.b[1])}</div>
+   <div class="chunk abs" style="left:0;right:0;top:680px;text-align:center;font-size:60px">OR</div>
+   <div class="hand abs" style="left:0;right:0;top:1100px;text-align:center;font-size:44px">tell us in the comments ↓</div>${handle()}`)],
+ list:p=>{const n=p.items.length;return [
+   S(1,`${box(60,60,960,1230)}<div class="caps abs" style="left:100px;top:110px">${esc(p.kicker||'save this')}</div>
+     <div class="chunk abs" style="left:96px;top:170px;font-size:${fit(p.title,140,90,1100)}px">${esc(p.title)}</div>
+     <div class="hand abs" style="left:100px;top:620px;font-size:52px;width:820px">${esc(p.hand||'swipe for all '+n+' →')}</div>${deco(p.items.map(i=>i[0]).slice(0,5),[[110,820,170,-4],[330,860,150,6],[540,820,160,-6],[750,860,160,4],[420,1060,130,0]])}`),
+   S(2,`<div class="caps abs" style="left:90px;top:90px">${esc(p.kicker||'save this')}</div>
+     <div class="abs" style="left:90px;right:90px;top:150px">${p.items.map((it,i)=>`<div class="row">${icon(it[0],Math.min(130,700/n),B,0,0,0,true,'position:static;flex:none')}<div><div class="caps" style="font-size:18px">${i+1}</div><div class="hand" style="font-size:${n>5?42:50}px;line-height:1.05">${esc(it[1])}</div></div></div>`).join('')}</div>${handle()}`),
+   S(3,`${box(60,60,960,1230)}<div class="caps abs" style="left:100px;top:110px">yearly edit</div>
+     <div class="chunk abs" style="left:96px;top:170px;font-size:110px">TURN IT INTO\nTINY STEPS</div>
+     ${phone('today',580,460,360,4)}<div class="hand abs" style="left:100px;top:460px;font-size:42px;width:440px;line-height:1.15">add them as daily rituals and tick them off, one by one</div>
+     ${ic('spark',60,140,760)}${ic('heart',70,320,800,8)}${cta(960)}`)]},
+ feature:p=>[S(1,`<div class="caps abs" style="left:90px;top:90px">${esc(p.kicker||'yearly edit')}</div>
+   <div class="chunk abs" style="left:86px;top:140px;font-size:${fit(p.title,120,84,880)}px">${esc(p.title)}</div>
+   <div class="hand abs" style="left:90px;top:420px;font-size:44px;width:410px;line-height:1.12">${esc(p.hand)}</div>
+   ${phone(p.screen||'today',540,340,390,3)}
+   ${ic((p.icons||[])[0]||'cup',140,110,720,-6)}${ic((p.icons||[])[1]||'heart',80,330,780,8)}${ic('spark',60,140,920)}${cta(1060)}`)],
+};
+window.renderPost=(spec,handleTxt)=>{ if(handleTxt) HANDLE=handleTxt;
+  spec.titleLines=String(spec.title||'').split('\n').length;
+  const html=T[spec.type](spec).join(''); document.getElementById('root').innerHTML=html;
+  return document.querySelectorAll('section.s').length; };
+</script></body></html>
