@@ -156,7 +156,8 @@ def public_url(path, sha):
 # ---------- Instagram-API ----------
 
 def api(method, path, **params):
-    token = os.environ["IG_ACCESS_TOKEN"]
+    # Leerzeichen, Zeilenumbrüche oder Anführungszeichen beim Einfügen des Secrets ignorieren
+    token = os.environ["IG_ACCESS_TOKEN"].strip().strip('"').strip("'").strip()
     send = {"params": params} if method == "GET" else {"data": params}  # lange Captions im Body, nicht in der URL
     if LOGIN == "facebook":
         params = {**params, "access_token": token}
@@ -165,7 +166,12 @@ def api(method, path, **params):
     data = r.json() if r.content else {}
     if r.status_code >= 400 or "error" in data:
         err = data.get("error", {})
-        fail(f"Instagram-API-Fehler ({r.status_code}) bei {path}: {err.get('message', r.text)}")
+        hint = ""
+        if r.status_code in (400, 401) and "parse" in str(err.get("message", "")).lower():
+            hint = (" | Tipp: Beginnt dein Token mit 'IGAA', setze die Variable IG_LOGIN auf 'instagram'. "
+                    "Beginnt es mit 'EAA', setze IG_LOGIN auf 'facebook'. "
+                    f"Aktuell eingestellt: '{LOGIN}'. Prüfe auch, ob das Secret vollständig und ohne Leerzeichen eingefügt ist.")
+        fail(f"Instagram-API-Fehler ({r.status_code}) bei {path}: {err.get('message', r.text)}{hint}")
     return data
 
 
