@@ -1,0 +1,42 @@
+name: Posts erstellen
+
+on:
+  schedule:
+    - cron: "0 2,14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-autopost
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Git einrichten
+        run: |
+          git config user.name "instagram-autopost"
+          git config user.email "actions@users.noreply.github.com"
+      - name: Content-Paket entpacken (nur beim ersten Mal)
+        run: |
+          if [ -f content-machine.zip ]; then
+            unzip -o -q content-machine.zip
+            git rm -q content-machine.zip
+            echo "Content-Paket entpackt."
+          fi
+      - name: Programme installieren
+        run: |
+          pip install requests Pillow playwright
+          python -m playwright install --with-deps chromium
+      - name: Neue Posts anlegen
+        env:
+          POST_TIMES: ${{ vars.POST_TIMES }}
+          IG_HANDLE: ${{ vars.IG_HANDLE }}
+        run: python scripts/generate.py
