@@ -31,7 +31,15 @@ from PIL import Image
 API_VERSION = os.environ.get("IG_API_VERSION") or "v26.0"
 # "instagram" = Token aus "API-Einrichtung mit Instagram-Login" (graph.instagram.com)
 # "facebook"  = Token aus "API-Einrichtung mit Facebook-Login" (graph.facebook.com, Instagram mit Facebook-Seite verknüpft)
-LOGIN = (os.environ.get("IG_LOGIN") or "instagram").strip().lower()
+_TOKEN_START = os.environ.get("IG_ACCESS_TOKEN", "").strip().strip('"').strip("'").strip()[:3].upper()
+# Automatisch erkennen: Facebook-Tokens beginnen mit "EAA", Instagram-Tokens mit "IG".
+# Die Variable IG_LOGIN ist nur noch nötig, wenn die Erkennung einmal nicht passt.
+if _TOKEN_START == "EAA":
+    LOGIN = "facebook"
+elif _TOKEN_START.startswith("IG"):
+    LOGIN = "instagram"
+else:
+    LOGIN = (os.environ.get("IG_LOGIN") or "instagram").strip().lower()
 HOST = "graph.facebook.com" if LOGIN == "facebook" else "graph.instagram.com"
 API = f"https://{HOST}/{API_VERSION}"
 ROOT = Path(__file__).resolve().parent.parent
