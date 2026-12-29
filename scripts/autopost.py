@@ -209,12 +209,15 @@ def publish(meta, urls_and_types):
         extra["is_ai_generated"] = "true"
 
     if len(urls_and_types) == 1:
-        url, is_video = urls_and_types[0]
-        params = {"media_type": "REELS", "video_url": url} if is_video else {"image_url": url}
-        container = api("POST", f"{ig_user}/media", caption=caption, **params, **extra)["id"]
+        url, is_video, path = urls_and_types[0]
+        if is_video:
+            container = upload_reel(ig_user, path, caption, extra) or \
+                api("POST", f"{ig_user}/media", caption=caption, media_type="REELS", video_url=url, **extra)["id"]
+        else:
+            container = api("POST", f"{ig_user}/media", caption=caption, image_url=url, **extra)["id"]
     else:
         children = []
-        for url, is_video in urls_and_types:
+        for url, is_video, _ in urls_and_types:
             cid = api("POST", f"{ig_user}/media", is_carousel_item="true", **item_params(url, is_video))["id"]
             wait_ready(cid)
             children.append(cid)
@@ -225,6 +228,28 @@ def publish(meta, urls_and_types):
     media_id = api("POST", f"{ig_user}/media_publish", creation_id=container)["id"]
     permalink = api("GET", media_id, fields="permalink").get("permalink", "")
     return media_id, permalink
+
+
+def upload_reel(ig_user, path, caption, extra):
+    """Lädt ein Reel direkt hoch (ohne öffentliche Video-Adresse). Gibt None zurück, wenn das nicht klappt."""
+    try:
+        token = os.environ["IG_ACCESS_TOKEN"].strip().strip('"').strip("'").strip()
+        data = api("POST", f"{ig_user}/media", caption=caption, media_type="REELS",
+                   upload_type="resumable", share_to_feed="true", **extra)
+        cid = data["id"]
+        uri = data.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{API_VERSION}/{cid}"
+        size = path.stat().st_size
+        with open(path, "rb") as fh:
+            r = requests.post(uri, data=fh, timeout=300, headers={
+                "Authorization": f"OAuth {token}", "offset": "0", "file_size": str(size)})
+        if r.status_code >= 400:
+            log(f"Direkter Video-Upload fehlgeschlagen ({r.status_code}), versuche es über die Video-Adresse.")
+            return None
+        log(f"Reel hochgeladen ({size // 1024} KB), Instagram verarbeitet das Video …")
+        return cid
+    except SystemExit:
+        log("Direkter Video-Upload nicht möglich, versuche es über die Video-Adresse.")
+        return None
 
 
 def check_limit():
@@ -283,7 +308,7 @@ def main():
     sha = push_and_get_sha("Bilder für Instagram vorbereitet")
 
     for folder, meta in due:
-        urls = [(public_url(p, sha), p.suffix.lower() in VIDEO_EXT) for p in prepared[folder]]
+        urls = [(public_url(p, sha), p.suffix.lower() in VIDEO_EXT, p) for p in prepared[folder]]
         log(f"Veröffentliche {folder.name} …")
         media_id, permalink = publish(meta, urls)
         meta.update({"status": "posted", "media_id": media_id, "permalink": permalink,

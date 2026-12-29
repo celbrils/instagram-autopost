@@ -23,6 +23,9 @@ TZ = ZoneInfo("Europe/Berlin")
 TIMES = [t.strip() for t in (os.environ.get("POST_TIMES") or "09:00,13:00,19:00").split(",") if t.strip()]
 HANDLE = os.environ.get("IG_HANDLE") or "@yearlyedit.app"
 HORIZON_H = int(os.environ.get("HORIZON_HOURS") or 36)
+_rt = (os.environ.get("REEL_TIMES") or "16:00").strip()
+REEL_TIMES = [] if _rt.lower() in ("none", "aus", "off", "0") else [t.strip() for t in _rt.split(",") if t.strip()]
+FPS = 30
 
 
 def log(m): print(m, flush=True)
@@ -44,11 +47,11 @@ def existing_slots():
     return slots
 
 
-def wanted_slots(now):
+def wanted_slots(now, times=None):
     out = []
     for d in range(0, 3):
         day = (now + timedelta(days=d)).date()
-        for t in TIMES:
+        for t in (TIMES if times is None else times):
             h, m = map(int, t.split(":"))
             dt = datetime(day.year, day.month, day.day, h, m, tzinfo=TZ)
             if now + timedelta(minutes=20) <= dt <= now + timedelta(hours=HORIZON_H):
@@ -70,6 +73,60 @@ def render(spec, out_dir):
             pg.locator(f"#s{i}").screenshot(path=str(out_dir / f"{i}.png"))
         b.close()
     return n
+
+
+def reel_queue(bank):
+    """Reihenfolge für Reels: Tipps, Zitate, Listen, This-or-that im Wechsel, jedes 4. Reel eine Bingo-Karte."""
+    # von hinten beginnen, damit Reel und Bild-Post am selben Tag nicht dasselbe Thema haben
+    pools = {k: [b for b in bank if b["type"] == k][::-1] for k in ("tip", "quote", "list", "thisorthat")}
+    bingo = [b for b in bank if b["type"] == "bingo"]
+    items = [[b["icon"], b["item"]] for b in bingo][:24]
+    while len(items) < 24:
+        items.append(items[len(items) % max(1, len(bingo))] if bingo else ["spark", "your idea"])
+    q, i, j = [], 0, 0
+    order = ("tip", "thisorthat", "quote", "list")
+    while any(pools.values()):
+        if i % 4 == 3:
+            rot = (i // 4) % len(items)
+            it = items[rot:] + items[:rot]
+            it = it[:12] + [["FREE", ""]] + it[12:23]
+            q.append({"type": "bingo", "items": it, "title": "2027 bingo",
+                      "caption": "24 ideas for your 2027 bingo card.\n\nfive in a row and it's bingo. which square is first?"})
+        else:
+            for off in range(4):
+                k = order[(j + off) % 4]
+                if pools[k]:
+                    q.append(pools[k].pop(0)); break
+            j += 1
+        i += 1
+    return q
+
+
+def render_reel(spec, out_dir):
+    from playwright.sync_api import sync_playwright
+    frames = out_dir / "_frames"
+    frames.mkdir(exist_ok=True)
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_page(viewport={"width": 1080, "height": 1920})
+        pg.goto((GEN / "reel.html").as_uri())
+        pg.wait_for_load_state("networkidle")
+        dur = pg.evaluate("([s,h]) => renderReel(s,h)", [spec, HANDLE])
+        pg.evaluate("document.fonts.ready")
+        pg.wait_for_timeout(600)
+        el = pg.locator("#v")
+        n = int(dur * FPS)
+        for i in range(n):
+            pg.evaluate(f"setT({i / FPS})")
+            el.screenshot(path=str(frames / f"f{i:04d}.jpg"), type="jpeg", quality=90)
+        b.close()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", str(frames / "f%04d.jpg"),
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-profile:v", "high",
+                    "-movflags", "+faststart", str(out_dir / "reel.mp4")], check=True)
+    for f in frames.iterdir():
+        f.unlink()
+    frames.rmdir()
+    return dur
 
 
 def git(*a):
@@ -98,6 +155,26 @@ def main():
         (out / "caption.txt").write_text(spec["caption"] + "\n", encoding="utf-8")
         (out / "post.json").write_text(json.dumps({"publish_at": dt.isoformat(), "ai_generated": False}, indent=2) + "\n", encoding="utf-8")
         log(f"Angelegt: {name} ({n} Bild{'er' if n > 1 else ''}, {dt:%d.%m. %H:%M} Uhr)")
+    # Reels
+    rq = reel_queue(bank)
+    have = existing_slots()
+    for dt in [d for d in wanted_slots(now, REEL_TIMES) if d.strftime("%Y-%m-%d %H:%M") not in have]:
+        k = state.get("reel_next", 0)
+        if k >= len(rq):
+            k = 0
+        spec = rq[k]
+        state["reel_next"] = k + 1
+        name = f"{dt:%Y-%m-%d-%H%M}-reel-{spec['type']}-{slug(spec.get('title') or spec.get('text') or '')}"
+        out = POSTS / name
+        out.mkdir(parents=True, exist_ok=True)
+        dur = render_reel(spec, out)
+        cap = spec["caption"]
+        if "free on the app store" not in cap:
+            cap += "\n\nyearly edit is free on the app store, link in bio."
+        (out / "caption.txt").write_text(cap + "\n", encoding="utf-8")
+        (out / "post.json").write_text(json.dumps({"publish_at": dt.isoformat(), "ai_generated": False}, indent=2) + "\n", encoding="utf-8")
+        log(f"Reel angelegt: {name} ({dur:.0f} Sekunden, {dt:%d.%m. %H:%M} Uhr)")
+        todo.append(dt)
     STATE.write_text(json.dumps(state) + "\n")
     git("add", "-A")
     if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode != 0:
