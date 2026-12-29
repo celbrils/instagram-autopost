@@ -1,0 +1,39 @@
+name: Instagram Autopost
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # alle 30 Minuten prüfen (GitHub kann sich um einige Minuten verspäten)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Testlauf ohne Veröffentlichen"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-autopost
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Git einrichten
+        run: |
+          git config user.name "instagram-autopost"
+          git config user.email "actions@users.noreply.github.com"
+      - name: Fällige Posts veröffentlichen
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_LOGIN: ${{ vars.IG_LOGIN }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
+        run: python scripts/autopost.py
