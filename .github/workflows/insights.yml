@@ -1,0 +1,36 @@
+
+name: Statistik lesen
+
+on:
+  schedule:
+    - cron: "30 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-autopost
+  cancel-in-progress: false
+
+jobs:
+  insights:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Statistik lesen
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_LOGIN: ${{ vars.IG_LOGIN }}
+        run: python scripts/insights.py
+      - name: Ergebnis speichern
+        run: |
+          git config user.name "instagram-autopost"
+          git config user.email "actions@users.noreply.github.com"
+          git add STATISTIK.md generator/insights.json generator/weights.json
+          git diff --cached --quiet || (git commit -m "Statistik aktualisiert" && git pull --rebase -q && git push)
