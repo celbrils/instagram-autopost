@@ -1,10 +1,10 @@
 # Statistik
 
-Stand: 30.12.2026 21:45 UTC · @yearlyedit.app · **4 Follower** · 8 Beiträge
+Stand: 31.12.2026 02:21 UTC · @yearlyedit.app · **3 Follower** · 8 Beiträge
 
 ## Letzte 7 Tage
 
-7 Posts · Reichweite gesamt 39 · Likes 0 · Saves 0 · Shares 0
+7 Posts · Reichweite gesamt 40 · Likes 0 · Saves 0 · Shares 0
 
 ## Nach Art (nur Posts älter als 24 h)
 
@@ -18,7 +18,7 @@ Stand: 30.12.2026 21:45 UTC · @yearlyedit.app · **4 Follower** · 8 Beiträge
 
 | Post | Reichweite | Likes | Saves | Shares | Score |
 |---|---|---|---|---|---|
-| [2026-12-30-1600-reel-thisorthat-bingo](https://www.instagram.com/reel/DhlAM5jht3Z/) | 18 | 0 | 0 | 0 | 18 |
+| [2026-12-30-1600-reel-thisorthat-bingo](https://www.instagram.com/reel/DhlAM5jht3Z/) | 19 | 0 | 0 | 0 | 19 |
 | [2026-12-29-1600-reel-tip-monthly-review](https://www.instagram.com/reel/DhiYpOCR4ao/) | 7 | 0 | 0 | 0 | 7 |
 | [2026-12-30-1300-list-5-tiny-habits-for-january](https://www.instagram.com/p/Dhknl30Gy8F/) | 4 | 0 | 0 | 0 | 4 |
 | [2026-12-29-1800-bingo-ideas](https://www.instagram.com/p/DhimODMDfsm/) | 3 | 0 | 0 | 0 | 3 |
