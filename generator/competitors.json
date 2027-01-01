@@ -1,0 +1,13 @@
+{
+  "_hinweis": "Instagram-Nutzernamen ohne @. Nur Business- oder Creator-Konten sind über die API lesbar. Konten, die nicht gefunden werden, überspringt das Skript. Die ersten Einträge stammen aus einer Websuche und sind nicht geprüft.",
+  "accounts": [
+    "theproductivitymethod",
+    "mindofieva",
+    "ctrl.mollie",
+    "inthesublime",
+    "thecenteredlifeco",
+    "breannaquan.xo",
+    "planwithanita",
+    "theplannersociety"
+  ]
+}
