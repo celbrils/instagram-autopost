@@ -1,0 +1,42 @@
+[
+  {
+    "type": "setup",
+    "hook": "setting up my 2027 bingo\nin 30 seconds",
+    "title": "SETUP\nWITH ME",
+    "screen": "bingo",
+    "steps": [["list", "pick 24 things you want to do"], ["spark", "make them yours"], ["heart", "tick them off all year"]],
+    "caption": "setting up a 2027 bingo card.\n\n24 things you actually want to do this year. five in a row and it's bingo.\n\nwhich one would be your first square?\n\nyearly edit is free on the app store, link in bio.\n\n.\n#2027bingo #2027goals #slowliving #bucketlist #intentionalliving"
+  },
+  {
+    "type": "setup",
+    "hook": "how i plan my day\nwithout overwhelm",
+    "title": "SETUP\nWITH ME",
+    "screen": "today",
+    "steps": [["cup", "add your daily rituals"], ["list", "one weekly step on top"], ["heart", "tick it off, that's it"]],
+    "caption": "how to plan a day without reinventing your life.\n\nrituals, one weekly step, done.\n\nwhat is your one tiny ritual for tomorrow?\n\nyearly edit is free on the app store, link in bio.\n\n.\n#2027goals #tinyhabits #slowliving #intentionalliving #dailyrituals"
+  },
+  {
+    "type": "setup",
+    "hook": "a 12 week plan\nthat feels light",
+    "title": "SETUP\nWITH ME",
+    "screen": "rhythm",
+    "steps": [["cal", "pick your 12 weeks"], ["dice", "one small goal per week"], ["spark", "watch the dots fill up"]],
+    "caption": "a 12-week rhythm instead of a huge yearly plan.\n\nsmall, visible, calm.\n\nsave this for when you plan your first quarter.\n\nyearly edit is free on the app store, link in bio.\n\n.\n#2027goals #12weekyear #slowliving #newchapter #planning"
+  },
+  {
+    "type": "setup",
+    "hook": "turn your goals\ninto tiny steps",
+    "title": "SETUP\nWITH ME",
+    "screen": "goals",
+    "steps": [["mountain", "write down one big goal"], ["list", "split it into milestones"], ["shoe", "start with the first step"]],
+    "caption": "one big goal, broken into tiny steps.\n\nthat's the whole trick.\n\nsend this to a friend who is planning her year.\n\nyearly edit is free on the app store, link in bio.\n\n.\n#2027goals #goalsetting #tinyhabits #softlife #intentionalliving"
+  },
+  {
+    "type": "setup",
+    "hook": "a journal for the days\nyou don't feel like it",
+    "title": "SETUP\nWITH ME",
+    "screen": "journal",
+    "steps": [["book", "open your journal"], ["candle", "write three calm lines"], ["heart", "look back at your year"]],
+    "caption": "a tiny journal for busy days.\n\nthree lines are enough.\n\nsave this for your evening routine.\n\nyearly edit is free on the app store, link in bio.\n\n.\n#journaling #2027goals #slowliving #eveningroutine #softlife"
+  }
+]

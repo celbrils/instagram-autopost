@@ -1,0 +1,29 @@
+{
+  "_hinweis": "Hook-Zeilen für die ersten 2 Sekunden jedes Reels, klein geschrieben, kurz. Das Skript wechselt pro Art der Reihe nach durch. Gerne eigene ergänzen.",
+  "tip": [
+    "you don't need a new you.\nyou need a smaller step.",
+    "the smallest step\nthat changes your year",
+    "try this before you\nplan anything big"
+  ],
+  "quote": [
+    "read this if 2027\nfeels like too much",
+    "note to self\nfor the new year",
+    "slow down.\nthis one is for you."
+  ],
+  "list": [
+    "save this for the week\nyou feel stuck",
+    "5 small things.\nno pressure. save this.",
+    "a gentle list\nfor your first weeks of 2027"
+  ],
+  "thisorthat": [
+    "which one are you?\nbe honest.",
+    "pick one.\nno overthinking.",
+    "this or that:\n2027 edition"
+  ],
+  "bingo": [
+    "24 things for your year.\nwhich one first?",
+    "make your 2027 bingo\nwith me",
+    "5 in a row = bingo.\nwhich row are you going for?"
+  ],
+  "setup": []
+}

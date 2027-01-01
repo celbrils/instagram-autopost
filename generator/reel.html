@@ -21,13 +21,13 @@
 <script>
 const C='#3A261D', esc=t=>String(t??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const IC=(k,s)=>I[k]?icon(k,s,C,0,0,0,true,'position:static'):'';
-let H='', HANDLE='@yearlyedit.app';
-const A=(t,kind,style,inner,cls='')=>{H+=`<div class="a ${cls}" data-t="${t.toFixed(2)}" data-k="${kind}" style="${style}">${inner}</div>`};
+let H='', HANDLE='@yearlyedit.app', OFF=0;
+const A=(t,kind,style,inner,cls='')=>{t+=OFF;H+=`<div class="a ${cls}" data-t="${t.toFixed(2)}" data-k="${kind}" style="${style}">${inner}</div>`};
 const center='left:0;right:0;text-align:center;';
 const fit=(t,max,min,len)=>{const n=Math.max(...String(t).split('\n').map(l=>l.length));return Math.max(min,Math.min(max,Math.floor(len/Math.max(n,1))))};
 function lines(text,t0,top,size,step=0.35,cls='chunk'){String(text).split('\n').forEach((l,i)=>A(t0+i*step,'up',`${center}top:${top+i*size*0.95}px;font-size:${size}px`,esc(l),cls));return t0+String(text).split('\n').length*step}
-function words(text,t0,top,size,width=900,step=0.12){const ws=String(text).split(' ');let html=ws.map((w,i)=>`<span class="w" data-t="${(t0+i*step).toFixed(2)}" style="opacity:0;display:inline-block;margin-right:.25em">${esc(w)}</span>`).join('');
-  H+=`<div class="a hand" data-t="${t0.toFixed(2)}" data-k="show" style="left:${(1080-width)/2}px;width:${width}px;text-align:center;top:${top}px;font-size:${size}px;line-height:1.1">${html}</div>`;return t0+ws.length*step}
+function words(text,t0,top,size,width=900,step=0.12){const ws=String(text).split(' ');let html=ws.map((w,i)=>`<span class="w" data-t="${(OFF+t0+i*step).toFixed(2)}" style="opacity:0;display:inline-block;margin-right:.25em">${esc(w)}</span>`).join('');
+  H+=`<div class="a hand" data-t="${(OFF+t0).toFixed(2)}" data-k="show" style="left:${(1080-width)/2}px;width:${width}px;text-align:center;top:${top}px;font-size:${size}px;line-height:1.1">${html}</div>`;return t0+ws.length*step}
 function outro(t){A(t,'fade','inset:0;background:url(assets/bg916.png)','');
   A(t+0.3,'pop','left:470px;top:560px',IC('spark',140));
   A(t+0.4,'up',center+'top:760px;font-size:118px','TURN IT INTO\nTINY STEPS','chunk');
@@ -69,12 +69,26 @@ const R={
        k==='FREE'?'<div class="chunk" style="font-size:52px">FREE</div>':IC(k,120)+`<span style="font-family:Gochi;font-size:22px;line-height:1.05;margin-top:4px">${esc(t)}</span>`)});
    A(6.6,'up',center+'top:1740px;font-size:52px','five in a row = bingo!','hand');
    return outro(8.2)},
+
+ setup:p=>{A(0.1,'up',center+'top:170px','<span class="caps">'+esc(p.kicker||'yearly edit')+'</span>');
+   let t=lines(p.title||'SETUP\nWITH ME',0.4,250,130,0.35);
+   A(t+0.1,'pop','left:280px;top:560px;width:520px;height:1127px;border:6px solid #3A261D;border-radius:56px;overflow:hidden;background:#F1EAE2',
+     `<img src="assets/scr_${p.screen||'today'}.png" style="width:100%;height:100%;object-fit:cover;filter:grayscale(1) sepia(.6) contrast(1.05)">`);
+   const st=p.steps||[];
+   st.forEach((s,i)=>{const y=600+i*250;
+     A(t+1.0+i*1.1,'up',`left:${i%2?'auto':'30px'};right:${i%2?'30px':'auto'};top:${y}px;width:235px;text-align:center`,
+       IC(s[0],110)+`<div class="hand" style="font-size:40px;line-height:1.05;margin-top:4px">${esc(s[1])}</div>`)});
+   return outro(t+1.0+st.length*1.1+1.6)},
 };
 let ELS=[], WS=[];
 const ease=x=>1-Math.pow(1-x,3), back=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
-window.renderReel=(spec,h)=>{if(h)HANDLE=h;H='';const d=R[spec.type](spec);document.getElementById('v').innerHTML=H;
+window.renderReel=(spec,h)=>{if(h)HANDLE=h;H='';OFF=0;
+  if(spec.hook){OFF=2.0;const sz=fit(spec.hook,118,72,1000);
+    H+=`<div class="a chunk" data-t="0" data-e="${(OFF-0.2).toFixed(2)}" data-k="hook" style="left:60px;right:60px;top:0;bottom:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:${sz}px;line-height:1.02">${esc(spec.hook)}</div>`;}
+  const d=R[spec.type](spec)+OFF;document.getElementById('v').innerHTML=H;
   ELS=[...document.querySelectorAll('.a')];WS=[...document.querySelectorAll('.w')];setT(0);return d};
 window.setT=t=>{for(const e of ELS){const s=+e.dataset.t,k=e.dataset.k;
+   if(k==='hook'){const en=+e.dataset.e;e.style.opacity=t<en-0.2?1:Math.max(0,(en-t)/0.2);e.style.transform='none';continue}
    if(k==='flash'){const p=(t-s);e.style.opacity=(p>=0&&p<0.9)?1:0;e.style.transform=`scale(${p>=0&&p<0.9?1.25-0.25*ease(Math.min(1,p/0.3)):1})`;continue}
    const p=Math.min(1,Math.max(0,(t-s)/(k==='pop'?0.35:0.5)));
    e.style.opacity=k==='show'?(t>=s?1:0):(p>0?Math.min(1,p*1.6):0);
