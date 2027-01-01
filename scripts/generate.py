@@ -31,6 +31,26 @@ FPS = 30
 def log(m): print(m, flush=True)
 
 
+MAX_TAGS = 5  # Instagram erlaubt seit Ende 2025 offenbar höchstens 5 Hashtags pro Post
+
+
+def limit_hashtags(caption, n=MAX_TAGS):
+    """Behält nur die ersten n Hashtags der Caption (die wichtigsten stehen vorn)."""
+    seen = 0
+
+    def keep(m):
+        nonlocal seen
+        seen += 1
+        return m.group(0) if seen <= n else ""
+    out = re.sub(r"#\w+", keep, caption)
+    return re.sub(r"[ \t]+\n", "\n", out).rstrip()
+
+
+def load_json(name, default):
+    f = GEN / name
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else default
+
+
 def slug(text):
     s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
     return s[:40] or "post"
@@ -79,12 +99,13 @@ def reel_queue(bank):
     """Reihenfolge für Reels: Tipps, Zitate, Listen, This-or-that im Wechsel, jedes 4. Reel eine Bingo-Karte."""
     # von hinten beginnen, damit Reel und Bild-Post am selben Tag nicht dasselbe Thema haben
     pools = {k: [b for b in bank if b["type"] == k][::-1] for k in ("tip", "quote", "list", "thisorthat")}
+    pools["setup"] = load_json("setups.json", [])
     bingo = [b for b in bank if b["type"] == "bingo"]
     items = [[b["icon"], b["item"]] for b in bingo][:24]
     while len(items) < 24:
         items.append(items[len(items) % max(1, len(bingo))] if bingo else ["spark", "your idea"])
     q, i, j = [], 0, 0
-    order = ("tip", "thisorthat", "quote", "list")
+    order = ("tip", "setup", "thisorthat", "quote", "list")
     while any(pools.values()):
         if i % 4 == 3:
             rot = (i // 4) % len(items)
@@ -93,8 +114,8 @@ def reel_queue(bank):
             q.append({"type": "bingo", "items": it, "title": "2027 bingo",
                       "caption": "24 ideas for your 2027 bingo card.\n\nfive in a row and it's bingo. which square is first?"})
         else:
-            for off in range(4):
-                k = order[(j + off) % 4]
+            for off in range(len(order)):
+                k = order[(j + off) % len(order)]
                 if pools[k]:
                     q.append(pools[k].pop(0)); break
             j += 1
@@ -152,18 +173,24 @@ def main():
         out = POSTS / name
         out.mkdir(parents=True, exist_ok=True)
         n = render(spec, out)
-        (out / "caption.txt").write_text(spec["caption"] + "\n", encoding="utf-8")
+        (out / "caption.txt").write_text(limit_hashtags(spec["caption"]) + "\n", encoding="utf-8")
         (out / "post.json").write_text(json.dumps({"publish_at": dt.isoformat(), "ai_generated": False}, indent=2) + "\n", encoding="utf-8")
         log(f"Angelegt: {name} ({n} Bild{'er' if n > 1 else ''}, {dt:%d.%m. %H:%M} Uhr)")
     # Reels
     rq = reel_queue(bank)
+    hooks_bank = load_json("hooks.json", {})
     have = existing_slots()
     for dt in [d for d in wanted_slots(now, REEL_TIMES) if d.strftime("%Y-%m-%d %H:%M") not in have]:
         k = state.get("reel_next", 0)
         if k >= len(rq):
             k = 0
-        spec = rq[k]
+        spec = dict(rq[k])
         state["reel_next"] = k + 1
+        hooks = hooks_bank.get(spec["type"]) or []
+        if hooks and not spec.get("hook"):
+            n = state.setdefault("hook_next", {}).get(spec["type"], 0)
+            spec["hook"] = hooks[n % len(hooks)]
+            state["hook_next"][spec["type"]] = n + 1
         name = f"{dt:%Y-%m-%d-%H%M}-reel-{spec['type']}-{slug(spec.get('title') or spec.get('text') or '')}"
         out = POSTS / name
         out.mkdir(parents=True, exist_ok=True)
@@ -171,7 +198,7 @@ def main():
         cap = spec["caption"]
         if "free on the app store" not in cap:
             cap += "\n\nyearly edit is free on the app store, link in bio."
-        (out / "caption.txt").write_text(cap + "\n", encoding="utf-8")
+        (out / "caption.txt").write_text(limit_hashtags(cap) + "\n", encoding="utf-8")
         (out / "post.json").write_text(json.dumps({"publish_at": dt.isoformat(), "ai_generated": False}, indent=2) + "\n", encoding="utf-8")
         log(f"Reel angelegt: {name} ({dur:.0f} Sekunden, {dt:%d.%m. %H:%M} Uhr)")
         todo.append(dt)
