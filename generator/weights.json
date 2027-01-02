@@ -1,13 +1,16 @@
 {
   "image": {
-    "bingo": 1.02,
-    "tip": 1.02,
-    "thisorthat": 1.02,
-    "list": 1.11,
-    "unknown": 0.84
+    "bingo": 1.04,
+    "tip": 1.11,
+    "thisorthat": 1.11,
+    "list": 1.2,
+    "unknown": 0.84,
+    "quote": 0.84,
+    "feature": 0.84
   },
   "reel": {
-    "tip": 0.86,
-    "thisorthat": 1.14
+    "tip": 0.9,
+    "thisorthat": 1.21,
+    "quote": 0.88
   }
 }
